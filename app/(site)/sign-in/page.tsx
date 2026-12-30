@@ -1,7 +1,7 @@
 import './sign-in.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AlertTriangle, RotateCw, Settings2, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Info, RotateCw, Settings2, ShieldCheck } from 'lucide-react';
 import { CampusNow } from '@/components/world/campus-now';
 import { RegionBanner } from '@/components/landing/region-banner';
 import { parseDomains } from '@/lib/auth/college-email.mjs';
@@ -80,6 +80,12 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         ) : (
           <div className="stack">
             <GoogleSignInButton next={next} authOrigins={authOrigins} googleClientId={googleClientId} direct={direct} />
+            {!direct && (
+              <div className="notice notice-info" role="note">
+                <Info size={16} aria-hidden="true" />
+                <div><strong>Button above not loading?</strong><p className="small">Some college and Jio connections block Google&apos;s sign-in page. Use a one-time <strong>email code</strong> below instead &mdash; it works on every network, and opens the same account.</p></div>
+              </div>
+            )}
             <div className="auth-divider" role="separator"><span>or</span></div>
             <SignInForm next={next} domains={domains} collegeOnly={collegeOnly} />
             <details>

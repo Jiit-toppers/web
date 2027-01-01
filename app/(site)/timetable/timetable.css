@@ -46,3 +46,13 @@
    source notes, the ghost button beside batch chips) gets a small backing so it
    reads in both themes at any hour. */
 .leave-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; max-width: 420px; }
+
+/* Semester 2 batch picker & PDF actions */
+.sem2-controls { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: 12px; align-items: end; }
+.sem2-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sem2-note { margin: 0; font-style: italic; }
+@media (max-width: 720px) {
+  .sem2-controls { grid-template-columns: 1fr; }
+  .sem2-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .sem2-actions .btn:first-child { grid-column: 1 / -1; }
+}

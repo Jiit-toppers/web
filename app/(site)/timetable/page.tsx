@@ -5,6 +5,7 @@ import { SavedWhere } from '@/components/shell/saved-where';
 import { CalendarDays, Clock3, Pencil } from 'lucide-react';
 import { EditView, TodayView, WeekView } from '@/components/timetable/timetable-views';
 import { BatchTimetable } from '@/components/timetable/batch-timetable';
+import { Sem2BatchPicker } from '@/components/timetable/sem2-batch-picker';
 import { getViewer } from '@/lib/auth/viewer';
 import { PageHeader } from '@/components/ui/display';
 import { LeavePlanner, RestPlanner, SharedTimetableImport } from '@/components/lazy-panels';
@@ -33,6 +34,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
         lead="What's on now, what's next, and in which room."
       />
       <SavedWhere what="Your timetable" />
+      <Sem2BatchPicker defaultBatch={user?.batch ?? null} />
       <UrlTabs<Tab>
         idPrefix="timetable"
         label="Timetable views"

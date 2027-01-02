@@ -439,3 +439,27 @@
   .fp-hero { flex-direction: column; }
   .fp-actions { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Search first, results next; compact high-contrast surfaces for both themes. */
+.rooms-page .room-search-panel, .rooms-page .room-results { background: var(--surface); }
+.room-time-row { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.room-time-row .chip-group { align-self: end; }
+.room-filter { min-width: 0; }
+.room-filter .input { width: 100%; min-width: 0; }
+.room-status-row { border-top: 1px solid var(--border); padding-top: 10px; }
+.room-status-row .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.room-result-summary { display: flex; gap: 10px; flex-wrap: wrap; }
+.room-result-summary span { flex: 1 1 120px; display: flex; gap: 8px; align-items: center; padding: 9px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+.room-result-summary strong { font-size: 1.25rem; }
+.room-source-note { margin: 0; padding-top: 10px; border-top: 1px solid var(--border); }
+.rooms-page .room-tile { min-width: 0; padding: 11px 12px 11px 15px; border-radius: 12px; box-shadow: none; backdrop-filter: none; }
+.rooms-page .room-tile-top { flex-wrap: wrap; }
+.rooms-page .room-tile-code { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .room-time-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .room-time-row > .chip-group { grid-column: 1 / -1; }
+  .room-status-row .chip-group > button { flex: 1 1 auto; min-height: 44px; }
+  .rooms-page .rooms-grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rooms-page .room-tile-block { max-width: 100%; overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) { .rooms-page .rooms-grid-cards { grid-template-columns: minmax(0, 1fr); } }

@@ -872,3 +872,23 @@
 .rest-now { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; font-variant-numeric: tabular-nums; }
 .tt-next-title { font-family: var(--font-sans); font-variant-caps: normal; letter-spacing: -0.01em; }
 .leave-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; max-width: 420px; }
+
+/* Keep the familiar colour-coded weekly cards, but make small screens usable. */
+.tt-swipe-hint { display: none; margin: 0 0 8px; }
+.timetable-page .tt-matrix-scroll { max-width: 100%; overscroll-behavior-x: contain; }
+.timetable-page .tt-matrix-time, .timetable-page .tt-matrix-head:first-child { position: sticky; left: 0; z-index: 3; background: var(--surface); }
+.timetable-page .tt-matrix-subj { overflow-wrap: anywhere; }
+.timetable-page .tt-matrix-foot { flex-wrap: wrap; }
+.timetable-page .tt-hero-head { flex-wrap: wrap; gap: 10px; }
+.timetable-page .tt-hero-date-row { flex-wrap: wrap; min-width: 0; }
+.timetable-page .tt-modal { max-height: calc(100dvh - 32px); }
+@media (max-width: 720px) {
+  .tt-swipe-hint { display: block; }
+  .timetable-page .tt-modal { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .timetable-page .tt-modal-form { grid-template-columns: minmax(0, 1fr); }
+  .timetable-page .tt-modal-form .input { min-width: 0; width: 100%; }
+  .timetable-page .tt-modal-foot { flex-wrap: wrap; }
+  .timetable-page .tt-modal-foot .btn { min-height: 44px; }
+  .timetable-page .tt-day-btn { min-width: 0; }
+  .timetable-page .tt-pulse-top { flex-wrap: wrap; }
+}

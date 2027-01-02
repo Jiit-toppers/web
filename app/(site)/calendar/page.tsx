@@ -36,7 +36,7 @@ export default function AcademicCalendarPage() {
   const next = upcomingEvent(today);
 
   return (
-    <div className="container stack stack-lg">
+    <div className="container stack stack-lg student-tools-page calendar-page">
       <PageHeader
         eyebrow="Academic Year 2026–27"
         title="Academic Calendar"

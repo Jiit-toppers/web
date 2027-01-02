@@ -1,5 +1,6 @@
 import '@/components/study/workbench.css';
 import '@/components/study/study.css';
+import './exams.css';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site/seo';
 import { CalendarClock, CalendarDays, Download, Sparkles, Timer } from 'lucide-react';
@@ -37,7 +38,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
   const feed = `/api/exams/calendar${semester ? `?semester=${semester}` : ''}`;
 
   return (
-    <div className="container stack stack-lg">
+    <div className="container stack stack-lg student-tools-page exams-page">
       <PageHeader
         title="Exams"
         lead="Exam dates, countdowns and revision plans."
@@ -54,7 +55,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
           { value: 'focus', label: 'Focus', icon: <Timer size={15} /> },
         ]}
         panels={{
-          mine: <div className="stack"><ExamDay /><div className="legacy-ui"><ExamSchedulePlanner /></div>{exams && exams.length > 0 && <PublishedSchedule exams={exams} semester={semester} />}</div>,
+          mine: <div className="stack"><ExamDay /><div className="legacy-ui"><ExamSchedulePlanner /></div><PublishedSchedule exams={exams} semester={semester} /></div>,
           study: <div className="stack"><AutoRevisionCard /><QuizMe /><div className="legacy-ui"><StudyPlanner /></div><details className="card"><summary className="strong">Plan topics yourself</summary><div style={{ marginTop: 12 }}><RevisionPlanner /></div></details></div>,
           focus: <div className="stack"><FocusTimer /><Flashcards /></div>,
         }}

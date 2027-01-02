@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarCheck2, ChevronDown, Download, Layers3, Share2, X } from 'lucide-react';
 import { Button } from '@/components/ui/interactive';
 import { useToast } from '@/components/ui/toast';
@@ -33,6 +33,8 @@ export function OfficialBatchModalButton({ initialBatch }: { initialBatch?: stri
   const [savedPage, setSavedPage] = useLocalStorageState<number>('jiit-toppers:master-timetable-page:v1', 0, (v): v is number => typeof v === 'number' && Number.isInteger(v));
   const [catalog, setCatalog] = useState<Entry[]>([]);
   const [open, setOpen] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [filterCampus,setFilterCampus] = useState<Campus>(campus);
   const [programme,setProgramme] = useState('B.Tech');
   const [semester,setSemester] = useState<string>('2');
@@ -64,9 +66,24 @@ export function OfficialBatchModalButton({ initialBatch }: { initialBatch?: stri
 
   useEffect(()=>{
     if(!open) return;
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false);};
-    window.addEventListener('keydown',key);
-    return ()=>window.removeEventListener('keydown',key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    modalRef.current?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Tab') return;
+      const focusable = [...(modalRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], summary') ?? [])].filter(el => el.getClientRects().length > 0);
+      const first = focusable[0], last = focusable.at(-1);
+      if (!first || !last) return;
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === modalRef.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('keydown', key);
+      document.body.style.overflow = overflow;
+      triggerRef.current?.focus({ preventScroll: true });
+    };
   },[open]);
 
   useEffect(()=>{
@@ -122,18 +139,18 @@ export function OfficialBatchModalButton({ initialBatch }: { initialBatch?: stri
     download(url,'JIIT-previous-timetable.csv');setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <>
-    <button type="button" className="tt-batch-pill" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setError('');if(saved){setFilterCampus(saved.campus);setProgramme(saved.programme);setSemester(String(saved.semester ?? 'unspecified'));setPage(saved.page);}setOpen(true);}}>
+    <button ref={triggerRef} type="button" className="tt-batch-pill" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setError('');if(saved){setFilterCampus(saved.campus);setProgramme(saved.programme);setSemester(String(saved.semester ?? 'unspecified'));setPage(saved.page);}setOpen(true);}}>
       <Layers3 size={13} aria-hidden="true"/><span>{saved ? `Sem ${saved.semester ?? '—'} · ${saved.batch}` : 'Pick Batch'}</span><ChevronDown size={13} aria-hidden="true"/>
     </button>
     {open && <div className="tt-modal-backdrop" onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
-      <div className="tt-modal" role="dialog" aria-modal="true" aria-labelledby="tt-batch-modal-title" style={{overflowY:'auto'}}>
+      <div ref={modalRef} tabIndex={-1} className="tt-modal" role="dialog" aria-modal="true" aria-labelledby="tt-batch-modal-title" style={{overflowY:'auto'}}>
         <div className="tt-modal-head"><div className="tt-modal-title-wrap"><span className="tt-modal-icon"><CalendarCheck2 size={18}/></span><div><h2 id="tt-batch-modal-title" className="tt-modal-title">Select Your Timetable</h2><p className="tt-modal-sub">Even 2027 · all available programmes</p></div></div><button type="button" className="tt-modal-close" aria-label="Close" onClick={()=>setOpen(false)}><X size={16}/></button></div>
         {error && <p role="alert">{error}</p>}
         {!catalog.length && !error && <p role="status">Loading timetables…</p>}
         <div className="tt-modal-form">
           <label className="field"><span className="field-label">Campus</span><select className="input" value={filterCampus} onChange={e=>{setFilterCampus(e.target.value as Campus);setProgramme('B.Tech');setSemester('2');setPage(0);}}><option value="62">Sector 62</option><option value="128">Sector 128</option></select></label>
           <label className="field"><span className="field-label">Programme</span><select className="input" value={programme} onChange={e=>{const p=e.target.value;setProgramme(p);setSemester(String(catalog.find(x=>x.campus===filterCampus&&x.programme===p)?.semester??'unspecified'));setPage(0);}}>{programmes.map(p=><option key={p}>{p}</option>)}</select></label>
-          <label className="field"><span className="field-label">Semester</span><select className="input" value={semester} onChange={e=>{setSemester(e.target.value);setPage(0);}}>{semesters.map(s=><option key={s} value={s}>{s==='unspecified'?'Not specified':s}</option>)}</select></label>
+          <label className="field"><span className="field-label">Semester</span><select className="input" value={semester} onChange={e=>{setSemester(e.target.value);setPage(0);}}>{semesters.map(s=><option key={s} value={s}>{s==='unspecified'?'Not specified':`Semester ${s} · Year ${Math.ceil(Number(s)/2)}`}</option>)}</select></label>
           <label className="field"><span className="field-label">Batch / section</span><select className="input" value={choice?.page??''} onChange={e=>setPage(Number(e.target.value))}>{entries.map(e=><option key={e.page} value={e.page}>{e.batch}</option>)}</select></label>
         </div>
         {!choice && catalog.length>0 && <p>No timetable was published for this selection.</p>}

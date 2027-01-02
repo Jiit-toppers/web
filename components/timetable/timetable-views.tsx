@@ -411,7 +411,8 @@ export function WeekView() {
         </div>
       )}
 
-      <div className="tt-matrix-scroll">
+      <p className="tt-swipe-hint small muted">Swipe sideways to see the full week.</p>
+      <div className="tt-matrix-scroll" tabIndex={0} role="region" aria-label="Scrollable weekly timetable">
         <div
           className="tt-matrix"
           style={{ gridTemplateColumns: `72px repeat(${days.length}, minmax(132px, 1fr))` }}

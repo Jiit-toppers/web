@@ -124,14 +124,6 @@ function CampusPicker({ campus, setCampus }: { campus: Campus; setCampus: (c: Ca
   );
 }
 
-function Basis({ contributors }: { contributors: number }) {
-  return (
-    <p className="small text-muted" style={{ margin: 0 }}>
-      Based on {contributors} shared timetable{contributors === 1 ? '' : 's'}. A room can still have a class nobody has shared, a lab or an event, so check the door before you settle in.
-    </p>
-  );
-}
-
 function NoData() {
   return (
     <EmptyState icon={DoorOpen} title="No rooms known for this campus yet" description="Rooms appear here once students share the rooms from their timetables. Share yours below to start the map." />
@@ -240,9 +232,9 @@ export function FreeRoomsView() {
 
   return (
     <div className="stack">
-      <section className="card stack stack-sm" aria-labelledby="rooms-when-title">
+      <section className="card stack stack-sm room-search-panel" aria-labelledby="rooms-when-title">
         <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <h2 id="rooms-when-title" className="h5">Room Search & Availability</h2>
+          <h2 id="rooms-when-title" className="h5">Find a room</h2>
           <CampusPicker campus={campus} setCampus={setCampus} />
         </div>
 
@@ -258,12 +250,13 @@ export function FreeRoomsView() {
           />
         </label>
 
-        <div className="chip-group" role="group" aria-label="Time">
+        <div className="room-time-row">
+          <div className="chip-group" role="group" aria-label="Time">
           <button type="button" className={when === 'now' ? 'chip is-active' : 'chip'} aria-pressed={when === 'now'} onClick={() => setWhen('now')}>Right now</button>
           <button type="button" className={when === 'pick' ? 'chip is-active' : 'chip'} aria-pressed={when === 'pick'} onClick={() => { setWhen('pick'); if (!pickDay && now) setPickDay(Math.min(6, isoDay(now))); }}>Pick a time</button>
-          {[[0, 'Any length'], [60, '1 hour'], [120, '2 hours']].map(([m, label]) => (
-            <button key={m} type="button" className={need === m ? 'chip is-active' : 'chip'} aria-pressed={need === m} onClick={() => setNeed(m as number)}>{label}</button>
-          ))}
+        </div>
+          <label className="field room-filter"><span>Free for</span><select className="input" value={need} onChange={e => setNeed(Number(e.target.value))}><option value={0}>Any length</option><option value={60}>1 hour</option><option value={120}>2 hours</option></select></label>
+          <label className="field room-filter"><span>Building / block</span><select className="input" value={blockFilter} onChange={e => setBlockFilter(e.target.value as typeof blockFilter)}><option value="ALL">All blocks</option><option value="CR_LT">LT / CR / G</option><option value="ABB">ABB</option><option value="JBS">JBS</option><option value="CL">Labs (CL)</option></select></label>
         </div>
 
         {when === 'pick' && (
@@ -277,24 +270,12 @@ export function FreeRoomsView() {
           </div>
         )}
 
-        <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <div className="chip-group" role="group" aria-label="Filter by block">
-            {([
-              ['ALL', 'All Blocks'],
-              ['CR_LT', 'LT / CR / G'],
-              ['ABB', 'ABB'],
-              ['JBS', 'JBS'],
-              ['CL', 'Labs (CL)'],
-            ] as const).map(([id, label]) => (
-              <button key={id} type="button" className={blockFilter === id ? 'chip is-active' : 'chip'} aria-pressed={blockFilter === id} onClick={() => setBlockFilter(id)}>{label}</button>
-            ))}
-          </div>
-
+        <div className="room-status-row">
           <div className="chip-group" role="group" aria-label="Filter room availability">
             {([
               ['all', 'All'],
-              ['free', 'Free only'],
-              ['busy', 'In class'],
+              ['free', 'Available'],
+              ['busy', 'Occupied'],
             ] as const).map(([id, label]) => (
               <button key={id} type="button" className={statusFilter === id ? 'chip is-active' : 'chip'} aria-pressed={statusFilter === id} onClick={() => setStatusFilter(id)}>{label}</button>
             ))}
@@ -302,11 +283,10 @@ export function FreeRoomsView() {
         </div>
       </section>
 
-      {effectiveRooms.length > 0 && <MyFreePeriods rooms={effectiveRooms} />}
       {load.state === 'loading' && <div className="skeleton" style={{ height: 220 }} aria-hidden="true" />}
       {load.state === 'error' && !usingLocalTimetable && !usingOfficialPreset && <p className="card text-muted" role="alert">{load.message}</p>}
       {(load.state === 'ready' || usingLocalTimetable || usingOfficialPreset) && (effectiveRooms.length === 0 ? <NoData /> : list && (
-        <section className="card stack stack-sm" aria-labelledby="rooms-free-title">
+        <section className="card stack stack-sm room-results" aria-labelledby="rooms-free-title">
           <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
             <h2 id="rooms-free-title" className="h5">
               {closed
@@ -318,6 +298,8 @@ export function FreeRoomsView() {
           {closed && <p className="small text-muted" style={{ margin: 0 }}>Classes run {clock(DAY_START)} to {clock(DAY_END)}, Monday to Saturday. Pick a time above to search rooms.</p>}
           {!closed && (
             <>
+              <div className="room-result-summary" aria-label="Room counts"><span><strong>{list.free.length}</strong> available{need ? ` for ${need / 60}h` : ''}</span><span><strong>{list.busy.length}</strong> occupied</span></div>
+              {list.free.length === 0 && list.busy.length === 0 && <p className="small muted">No matching rooms. Try another time or filter.</p>}
               {(statusFilter === 'all' || statusFilter === 'free') && (
                 list.free.length === 0 ? (
                   statusFilter === 'free' && <p className="text-muted" style={{ margin: 0 }}>{need ? `No known room stays free for ${need / 60} hour${need === 60 ? '' : 's'} from then.` : 'No matching rooms are free right now.'}</p>
@@ -373,9 +355,10 @@ export function FreeRoomsView() {
               )}
             </>
           )}
-          <Basis contributors={usingLocalTimetable || load.state !== 'ready' ? 1 : load.data.contributors} />
+          <p className="small text-muted room-source-note"><strong>{usingLocalTimetable ? 'Your saved timetable only.' : 'Timetable-based availability (not live occupancy).'}</strong> Confirm at the door; unscheduled classes, labs or events may not be listed.</p>
         </section>
       ))}
+      {effectiveRooms.length > 0 && <MyFreePeriods rooms={effectiveRooms} />}
     </div>
   );
 }

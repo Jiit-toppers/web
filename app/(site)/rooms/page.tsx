@@ -24,7 +24,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   const initial: Tab = (TABS as readonly string[]).includes(tab ?? '') ? (tab as Tab) : 'rooms';
 
   return (
-    <div className="container stack stack-lg">
+    <div className="container stack stack-lg student-tools-page rooms-page">
       <PageHeader
         title="Free rooms"
         lead="Empty classrooms to study in, and where a teacher is teaching."

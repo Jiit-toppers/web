@@ -2,7 +2,7 @@
 
 import { SavedWhere } from '@/components/shell/saved-where';
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
-import { CalendarDays, Download, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, Download, MapPin, Plus, Trash2 } from 'lucide-react';
 import { buildExamCalendar } from '@/lib/academic/exam-calendar.mjs';
 import { useConfirm } from '@/components/ui/confirm';
 
@@ -87,6 +87,7 @@ export function ExamSchedulePlanner() {
   const snapshot = useSyncExternalStore(subscribeToEvents, getEventsSnapshot, getServerEventsSnapshot);
   const storedEvents = useMemo(() => parseEvents(snapshot), [snapshot]);
   const [sessionEvents, setSessionEvents] = useState<ExamEvent[] | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [subjectCode, setSubjectCode] = useState('');
   const [date, setDate] = useState('');
@@ -158,6 +159,7 @@ export function ExamSchedulePlanner() {
     setVenue('');
     setSourceUrl('');
     setError('');
+    setFormOpen(false);
   }
 
   async function deleteEvent(id: string) {
@@ -194,20 +196,20 @@ export function ExamSchedulePlanner() {
 
   return <section className="jt-exam-planner" aria-labelledby="jt-exam-planner-title">
     <div className="jt-source-heading">
-      <div><span className="jt-kicker">PERSONAL EXAM CALENDAR</span><h2 id="jt-exam-planner-title">Keep exam dates in view.</h2></div>
-      <p>{upcomingCount} upcoming exam{upcomingCount === 1 ? '' : 's'}</p>
+      <div><h2 id="jt-exam-planner-title">My exam calendar</h2><p className="small muted">{upcomingCount} upcoming exam{upcomingCount === 1 ? '' : 's'}</p></div>
+      <button type="button" className="btn btn-brand" aria-expanded={formOpen} aria-controls="exam-entry-form" onClick={() => setFormOpen(v => !v)}><Plus size={16} aria-hidden="true" />{formOpen ? 'Close form' : 'Add exam'}</button>
     </div>
       <SavedWhere what="Your exam calendar" />
     {error && <p className="jt-record-error" role="alert">{error}</p>}
     {storageWarning && <p className="jt-storage-warning" role="alert">Browser storage is unavailable. Changes remain in this tab for now and will be lost if it closes.</p>}
-    <form className="jt-exam-form" onSubmit={addEvent}>
+    <form id="exam-entry-form" className="jt-exam-form" hidden={!formOpen} onSubmit={addEvent}>
       <label>Exam / assessment<input value={title} onChange={e => setTitle(e.target.value)} minLength={2} maxLength={120} required placeholder="e.g. Data Structures T2" /></label>
       <label>Course code (optional)<input value={subjectCode} onChange={e => setSubjectCode(e.target.value)} maxLength={24} placeholder="e.g. 15B11CI301" /></label>
       <label>Date<input type="date" value={date} onChange={e => setDate(e.target.value)} required /></label>
       <label>Start time<input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} required /></label>
       <label>End time (optional)<input type="time" value={endTime} onChange={e => setEndTime(e.target.value)} /></label>
       <label>Room / venue (optional)<input value={venue} onChange={e => setVenue(e.target.value)} maxLength={120} placeholder="e.g. Block A, Room 12" /></label>
-      <button className="jt-primary" type="submit" disabled={title.trim().length < 2 || !date}><Plus size={16} aria-hidden="true"/>Add exam</button>
+      <button className="jt-primary" type="submit" disabled={title.trim().length < 2 || !date}><Plus size={16} aria-hidden="true"/>Save exam</button>
     </form>
     <div className="jt-exam-toolbar">
       <div className="jt-task-toolbar" role="group" aria-label="Filter exam events">
@@ -216,12 +218,14 @@ export function ExamSchedulePlanner() {
       <button className="jt-account-button" type="button" onClick={exportCalendar} disabled={events.length === 0}><Download size={15} aria-hidden="true"/>Export calendar (.ics)</button>
     </div>
     {visibleEvents.length === 0
-      ? <div className="jt-task-empty"><CalendarDays size={22} aria-hidden="true"/><strong>{filter === 'past' ? 'No past exams saved.' : filter === 'upcoming' ? 'No upcoming exams saved.' : 'No exams added yet.'}</strong><span>{' '}Connect My JIIT and your datesheet fills this in, or add a date above.</span></div>
+      ? <div className="jt-task-empty"><CalendarDays size={22} aria-hidden="true"/><strong>{filter === 'past' ? 'No past exams saved.' : filter === 'upcoming' ? 'No upcoming exams saved.' : 'No exams added yet.'}</strong><span>{' '}Connect My JIIT and your datesheet fills this in, or use Add exam.</span></div>
       : <ul className="jt-exam-list">{visibleEvents.map(event => <li key={event.id}>
         <div className="jt-exam-date"><strong>{new Date(event.startsAt).toLocaleDateString('en-IN', { day: '2-digit' })}</strong><span>{new Date(event.startsAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span></div>
         <div className="jt-exam-copy">
           <strong>{event.title}</strong>
-          <span>{event.subjectCode && `${event.subjectCode} · `}{new Date(event.startsAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{event.endsAt ? `–${new Date(event.endsAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : ''}{event.venue && ` · ${event.venue}`}</span>
+          {now > 0 && new Date(event.startsAt).getTime() >= now && <span className="exam-countdown">{Math.ceil((new Date(event.startsAt).getTime() - now) / 86400000) <= 1 ? 'Within 24 hours' : `${Math.ceil((new Date(event.startsAt).getTime() - now) / 86400000)} days left`}</span>}
+          <span>{event.subjectCode && `${event.subjectCode} · `}{new Date(event.startsAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{event.endsAt ? `–${new Date(event.endsAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
+          <span className="exam-venue"><MapPin size={14} aria-hidden="true" /> {event.venue ? `Room: ${event.venue}` : 'Exam room not set'}</span>
         </div>
         <button className="jt-task-delete" type="button" onClick={() => deleteEvent(event.id)} aria-label={`Delete ${event.title}`}><Trash2 size={16} aria-hidden="true"/></button>
       </li>)}</ul>}

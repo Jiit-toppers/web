@@ -123,10 +123,25 @@ export function SiteHeader({ viewer }: { viewer: ShellViewer }) {
   const signedIn = viewer.state === 'signed-in';
   const unread = useUnreadCount(signedIn && Boolean(viewer.userId));
   const tabbarRef = useRef<HTMLElement | null>(null);
+  const pendingDockPath = useRef<string | null>(null);
+  const openSection = (href: string) => {
+    if (pathname === href) window.scrollTo({ top: 0, behavior: 'instant' });
+    else pendingDockPath.current = href;
+    setDrawerOpen(false);
+  };
 
   useEffect(() => {
-    const active = tabbarRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    active?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    if (pendingDockPath.current === pathname) {
+      pendingDockPath.current = null;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    const dock = tabbarRef.current;
+    const active = dock?.querySelector<HTMLElement>('[aria-current="page"]');
+    // Scroll the navigation itself, never the document or a newly opened page.
+    if (dock && active && dock.scrollWidth > dock.clientWidth) {
+      const left = dock.scrollLeft + active.getBoundingClientRect().left - dock.getBoundingClientRect().left;
+      dock.scrollTo({ left: left - (dock.clientWidth - active.clientWidth) / 2, behavior: 'instant' });
+    }
   }, [pathname]);
 
   // Close the drawer whenever the route changes.
@@ -187,7 +202,7 @@ export function SiteHeader({ viewer }: { viewer: ShellViewer }) {
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener('keydown', onKey);
-      if (previousFocus?.isConnected) previousFocus.focus();
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, [drawerOpen]);
 
@@ -286,7 +301,7 @@ export function SiteHeader({ viewer }: { viewer: ShellViewer }) {
                     <p className="drawer-group-label">{group.label}</p>
                     {group.items.map((item, index) => (
                       <motion.div key={item.href} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.03 * (g * 3 + index) + 0.05 }}>
-                        <Link href={item.href} className="drawer-link" aria-current={isActive(pathname, item.href) ? 'page' : undefined}>
+                        <Link href={item.href} scroll={false} onNavigate={() => openSection(item.href)} className="drawer-link" aria-current={isActive(pathname, item.href) ? 'page' : undefined}>
                           <span className="drawer-link-icon"><NavIcon name={item.icon} size={18} /></span>
                           <span>{item.label}<small>{item.description}</small></span>
                         </Link>
@@ -341,6 +356,8 @@ export function SiteHeader({ viewer }: { viewer: ShellViewer }) {
             <Link
               key={item.href}
               href={item.href}
+              scroll={false}
+              onNavigate={() => openSection(item.href)}
               aria-current={active ? 'page' : undefined}
             >
               {active && <motion.span layoutId="tabbar-indicator" className="tabbar-indicator" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}

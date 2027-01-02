@@ -1,0 +1,24 @@
+/* Practical exam workspace; retain the surrounding royal shell. */
+.exams-page .legacy-ui { padding: clamp(14px, 2.2vw, 24px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.exams-page .jt-source-heading { align-items: center; margin-bottom: 8px; }
+.exams-page .jt-source-heading h2 { margin: 0; font-size: 1.3rem; }
+.exams-page .jt-source-heading p { margin: 5px 0 0; }
+.exams-page .jt-exam-form[hidden] { display: none; }
+.exams-page .jt-exam-form:not([hidden]) { margin-block: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.exams-page .jt-exam-form label, .exams-page .jt-exam-form input { min-width: 0; max-width: 100%; }
+.exams-page .jt-exam-toolbar { margin-block: 14px; }
+.exams-page .jt-exam-list { display: grid; gap: 10px; }
+.exams-page .jt-exam-list > li { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.exams-page .jt-exam-copy { overflow-wrap: anywhere; }
+.exams-page .exam-countdown { color: var(--accent-text); font-size: .82rem; font-weight: 700; }
+.exams-page .jt-task-empty { border: 1px dashed var(--border-strong); border-radius: 12px; text-align: center; }
+@media (max-width: 720px) {
+  .exams-page .jt-exam-form:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .exams-page .jt-exam-toolbar { align-items: stretch; }
+  .exams-page .jt-exam-toolbar > button { width: 100%; }
+  .exams-page .jt-exam-list > li { gap: 8px; padding: 10px; }
+  .exams-page .jt-exam-date { min-width: 48px; flex-shrink: 0; }
+}
+
+.exams-page .exam-venue { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.exams-page .exam-venue svg { flex-shrink: 0; }

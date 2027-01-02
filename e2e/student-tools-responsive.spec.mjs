@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('student tools keep working without horizontal page overflow or blocked controls', async ({ page, context }) => {
   test.setTimeout(180_000);
+  page.setDefaultTimeout(20_000);
   await context.addInitScript(() => localStorage.setItem('jt-signin-nudge', String(Date.now())));
   const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
   await page.goto('/timetable');
@@ -20,9 +21,9 @@ test('student tools keep working without horizontal page overflow or blocked con
   await page.goto('/rooms');
   await page.getByRole('button', { name: 'Pick a time' }).click();
   await page.getByLabel('Day', { exact: true }).selectOption('1');
-  await page.locator('.rooms-pick input[type="time"]').fill('10:00');
-  await page.getByLabel('Free for').selectOption('60');
-  await page.getByLabel('Building / block').selectOption('ALL');
+  await page.getByLabel('Time', { exact: true }).fill('10:00');
+  await page.getByLabel('Free for', { exact: true }).selectOption('60');
+  await page.getByLabel('Building / block', { exact: true }).selectOption('ALL');
   await page.getByRole('button', { name: 'Available', exact: true }).click();
   await expect(page.getByText(/Timetable-based availability/)).toBeVisible();
   await fits();

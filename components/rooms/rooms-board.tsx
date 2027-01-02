@@ -251,22 +251,22 @@ export function FreeRoomsView() {
         </label>
 
         <div className="room-time-row">
-          <div className="chip-group" role="group" aria-label="Time">
+          <div className="chip-group" role="group" aria-label="When to check">
           <button type="button" className={when === 'now' ? 'chip is-active' : 'chip'} aria-pressed={when === 'now'} onClick={() => setWhen('now')}>Right now</button>
           <button type="button" className={when === 'pick' ? 'chip is-active' : 'chip'} aria-pressed={when === 'pick'} onClick={() => { setWhen('pick'); if (!pickDay && now) setPickDay(Math.min(6, isoDay(now))); }}>Pick a time</button>
         </div>
-          <label className="field room-filter"><span>Free for</span><select className="input" value={need} onChange={e => setNeed(Number(e.target.value))}><option value={0}>Any length</option><option value={60}>1 hour</option><option value={120}>2 hours</option></select></label>
-          <label className="field room-filter"><span>Building / block</span><select className="input" value={blockFilter} onChange={e => setBlockFilter(e.target.value as typeof blockFilter)}><option value="ALL">All blocks</option><option value="CR_LT">LT / CR / G</option><option value="ABB">ABB</option><option value="JBS">JBS</option><option value="CL">Labs (CL)</option></select></label>
+          <label className="field room-filter"><span>Free for</span><select className="input" aria-label="Free for" value={need} onChange={e => setNeed(Number(e.target.value))}><option value={0}>Any length</option><option value={60}>1 hour</option><option value={120}>2 hours</option></select></label>
+          <label className="field room-filter"><span>Building / block</span><select className="input" aria-label="Building / block" value={blockFilter} onChange={e => setBlockFilter(e.target.value as typeof blockFilter)}><option value="ALL">All blocks</option><option value="CR_LT">LT / CR / G</option><option value="ABB">ABB</option><option value="JBS">JBS</option><option value="CL">Labs (CL)</option></select></label>
         </div>
 
         {when === 'pick' && (
           <div className="rooms-pick">
             <label className="field"><span>Day</span>
-              <select className="input" value={pickDay || 1} onChange={e => setPickDay(Number(e.target.value))}>
+              <select className="input" aria-label="Day" value={pickDay || 1} onChange={e => setPickDay(Number(e.target.value))}>
                 {DAYS.slice(0, 6).map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
               </select>
             </label>
-            <label className="field"><span>Time</span><input className="input" type="time" min="08:00" max="18:00" value={pickTime} onChange={e => setPickTime(e.target.value || '10:00')} /></label>
+            <label className="field"><span>Time</span><input className="input" aria-label="Time" type="time" min="08:00" max="18:00" value={pickTime} onChange={e => setPickTime(e.target.value || '10:00')} /></label>
           </div>
         )}
 

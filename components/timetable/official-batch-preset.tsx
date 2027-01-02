@@ -67,6 +67,7 @@ export function OfficialBatchModalButton({ initialBatch }: { initialBatch?: stri
   useEffect(()=>{
     if(!open) return;
     const overflow = document.body.style.overflow;
+    const trigger = triggerRef.current;
     document.body.style.overflow = 'hidden';
     modalRef.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
@@ -82,7 +83,7 @@ export function OfficialBatchModalButton({ initialBatch }: { initialBatch?: stri
     return () => {
       window.removeEventListener('keydown', key);
       document.body.style.overflow = overflow;
-      triggerRef.current?.focus({ preventScroll: true });
+      trigger?.focus({ preventScroll: true });
     };
   },[open]);
 
